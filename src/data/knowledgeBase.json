@@ -1,0 +1,52 @@
+[
+  {
+    "topic": "Password Change & OTP",
+    "question": "How do I change my password or set one up for a Google account?",
+    "answer": "Go to Settings > Privacy & Security > Change Password. Enter your details, and verify your action using the 6-digit OTP code sent to your email."
+  },
+  {
+    "topic": "Logging Out",
+    "question": "Where can I log out of A.V.I.A.N.?",
+    "answer": "You can log out from Settings or from Privacy & Security, which opens a confirmation modal before returning to the login screen."
+  },
+  {
+    "topic": "Feed & Water",
+    "question": "What do Feed Conversion Ratio, Feed Consumption, Water Intake, and Daily Log show?",
+    "answer": "In the Feed & Water tab, Feed Conversion Ratio (FCR) compares feed eaten to weight gained (e.g., target <= 1.6) alongside total feed since placement and average chick weight. It also tracks today's feed total, per-chick feed, number of feedings, water intake (total, per chick, and water-to-feed ratio), and a multi-day Daily Log."
+  },
+  {
+    "topic": "Reports & Flock Health",
+    "question": "How do I read Overall Flock Health, monitoring schedules, and Weekly Monitoring Trend?",
+    "answer": "The Reports tab summarizes flock status (Healthy, At risk, Sick percentages and an Overall Flock Health badge like Needs Attention), current metrics for Flock Health, Avg Weight, Feed Intake (% of target), and Water Intake (% of target), weekly check dates/status, and the Weekly Monitoring Trend chart."
+  },
+  {
+    "topic": "Device Control",
+    "question": "How do I control the Heat Lamp, Fans, and Ammonia Control Spray?",
+    "answer": "Go to Device Control to toggle the Heat Lamp (for temperature regulation, or see if it is safely offline), Fan 1 (Intake for fresh air), Fan 2 (Exhaust for hot air and excess humidity), and Ammonia Control Spray (using diaphragm pumps to neutralize airborne ammonia). You can also open Environment Thresholds, Brooder Settings, Ventilation Settings, and IoT Device & Sensors from System Control."
+  },
+  {
+    "topic": "Environment Thresholds",
+    "question": "How do I adjust Temperature, Humidity, and Ammonia thresholds?",
+    "answer": "Open Environment Thresholds under System Control to adjust Minimum/Maximum Temperature (e.g., 30°C to 37°C), Minimum/Maximum Humidity (e.g., 40% to 70%), and Ammonia (NH3) Warning Level (e.g., 20 ppm) and Critical Level (e.g., 25 ppm) using the - and + buttons, then tap Save Changes."
+  },
+  {
+    "topic": "Brooder Settings",
+    "question": "What is Brooder Settings used for?",
+    "answer": "Open Brooder Settings under System Control to configure flock and brooder parameters such as chick placement date, flock age/stage, target weight benchmarks, and automated heat lamp regulation rules."
+  },
+  {
+    "topic": "Ventilation Settings",
+    "question": "How does Ventilation Settings work?",
+    "answer": "Open Ventilation Settings under System Control to configure automatic airflow schedules and trigger rules for Fan 1 (Intake) and Fan 2 (Exhaust) when brooder temperature, humidity, or ammonia levels exceed your saved thresholds."
+  },
+  {
+    "topic": "IoT Device & Sensors",
+    "question": "How do I check controller connection, sensor status, or update firmware?",
+    "answer": "Open IoT Device & Sensors under System Control to view the A.V.I.A.N. Controller connection status, Device ID, last sync time, Wi-Fi and signal strength, individual Temperature, Humidity, and Ammonia sensor status, and Ventilation Control state. You can also run Update via Cloud (Online) or Update via Local AP (Offline)."
+  },
+  {
+    "topic": "Health & Emergencies",
+    "question": "What should I do if flock health drops or an alert triggers?",
+    "answer": "Check brooder temperature, humidity, ammonia levels, and feed/water intake right away, and consult a licensed veterinarian for clinical health concerns."
+  }
+]
