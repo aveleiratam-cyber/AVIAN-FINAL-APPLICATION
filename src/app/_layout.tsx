@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { ProfileProvider } from '../context/ProfileContext';
+import { NotificationProvider } from '../hooks/useAdafruitNotifications';
 
-// Make the app start from the root "index" route (which redirects to the login page)
 export const unstable_settings = {
   anchor: 'index',
   initialRouteName: 'index',
@@ -10,25 +10,21 @@ export const unstable_settings = {
 export default function RootLayout() {
   return (
     <ProfileProvider>
-      <Stack screenOptions={{ headerShown: false }}>
-        {/* App entry: redirects to the login page */}
-        <Stack.Screen name="index" />
+      <NotificationProvider>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="auth/login" />
+          <Stack.Screen name="(tabs)" />
 
-        {/* Auth screens */}
-        <Stack.Screen name="auth/login" />
-
-        {/* Main Tabs Navigation */}
-        <Stack.Screen name="(tabs)" />
-
-        {/* Sub-screens */}
-        <Stack.Screen name="notification" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="device-control" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="chick-profile" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="iot-devices" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="change-password" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="faq" options={{ animation: 'slide_from_right' }} />
-        <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
-      </Stack>
+          <Stack.Screen name="notification" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="device-control" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="chick-profile" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="iot-devices" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="change-password" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="faq" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
+        </Stack>
+      </NotificationProvider>
     </ProfileProvider>
   );
 }

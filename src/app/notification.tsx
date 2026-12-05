@@ -1,40 +1,48 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  RefreshControl,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { useAdafruitNotifications } from '../hooks/useAdafruitNotifications';
 
 export default function NotificationScreen() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState('All');
+  const [activeTab, setActiveTab] = useState<'All' | 'Unread' | 'Important'>('All');
 
-  const [notifications, setNotifications] = useState([
-    { id: '1', title: 'Low Water Level!', subtitle: 'Drinker 1 - 10:05 AM', type: 'Unread', important: true },
-    { id: '2', title: 'High Ammonia!', subtitle: 'Brooder 1 - 09:50 AM', type: 'Unread', important: true },
-    { id: '3', title: 'Device Offline', subtitle: 'Feeder 2 - 09:40 AM', type: 'Read', important: false },
-  ]);
+  const {
+    notifications,
+    loading,
+    refreshing,
+    errorMsg,
+    refresh,
+    markAsRead,
+    markAllAsRead,
+  } = useAdafruitNotifications();
 
-  const filteredNotifications = notifications.filter(item => {
+  const filteredNotifications = notifications.filter((item) => {
     if (activeTab === 'Unread') return item.type === 'Unread';
     if (activeTab === 'Important') return item.important === true;
-    return true; 
+    return true;
   });
-
-  const handleMarkAllAsRead = () => {
-    setNotifications(prev =>
-      prev.map(item => ({ ...item, type: 'Read' }))
-    );
-  };
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
-      {/* SafeAreaView */}
       <SafeAreaView style={styles.safeArea}>
-        {/* Header na may Back Arrow at Pamagat */}
         <View style={styles.header}>
-          <TouchableOpacity 
-            style={styles.backButton} 
+          <TouchableOpacity
+            style={styles.backButton}
             onPress={() => router.back()}
           >
             <Ionicons name="arrow-back" size={24} color="#000000" />
@@ -43,9 +51,8 @@ export default function NotificationScreen() {
         </View>
       </SafeAreaView>
 
-      {/* Tab Filters (All, Unread, Important) */}
       <View style={styles.tabContainer}>
-        {['All', 'Unread', 'Important'].map(tab => (
+        {(['All', 'Unread', 'Important'] as const).map((tab) => (
           <TouchableOpacity
             key={tab}
             style={[styles.tabButton, activeTab === tab && styles.activeTabButton]}
@@ -58,21 +65,69 @@ export default function NotificationScreen() {
         ))}
       </View>
 
-      {/* List of Notifications */}
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {filteredNotifications.map(item => (
-          <View key={item.id} style={styles.card}>
-            <Text style={[styles.cardTitle, item.type === 'Unread' && styles.unreadTitle]}>
-              {item.title}
-            </Text>
-            <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
-          </View>
-        ))}
-      </ScrollView>
+      {errorMsg ? (
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorText}>{errorMsg}</Text>
+        </View>
+      ) : null}
 
-      {/* Mark all as read Button */}
+      {loading && notifications.length === 0 ? (
+        <View style={styles.centerBox}>
+          <ActivityIndicator size="large" color="#16A34A" />
+          <Text style={styles.emptyText}>Loading sensor notifications...</Text>
+        </View>
+      ) : (
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={refresh}
+              colors={['#16A34A']}
+            />
+          }
+        >
+          {filteredNotifications.length === 0 ? (
+            <View style={styles.centerBox}>
+              <Text style={styles.emptyText}>No notifications in {activeTab}.</Text>
+            </View>
+          ) : (
+            filteredNotifications.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.card}
+                activeOpacity={0.75}
+                onPress={() => markAsRead(item.id)}
+              >
+                <View style={styles.cardTopRow}>
+                  <Text
+                    style={[
+                      styles.cardTitle,
+                      item.type === 'Unread' && styles.unreadTitle,
+                    ]}
+                  >
+                    {item.title}
+                  </Text>
+                  {item.important ? (
+                    <View style={styles.importantBadge}>
+                      <Text style={styles.importantBadgeText}>Important</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
+              </TouchableOpacity>
+            ))
+          )}
+        </ScrollView>
+      )}
+
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.markButton} activeOpacity={0.8} onPress={handleMarkAllAsRead}>
+        <TouchableOpacity
+          style={styles.markButton}
+          activeOpacity={0.8}
+          onPress={markAllAsRead}
+        >
           <Text style={styles.markButtonText}>Mark all as read</Text>
         </TouchableOpacity>
       </View>
@@ -87,14 +142,13 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     backgroundColor: '#FFFFFF',
-    // Nagdagdag ng tamang padding depende kung Android o iOS para hindi sumabit sa status bar
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 24 : 0,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14, // Pinalaki nang konti para mas maluwag tingnan
+    paddingVertical: 14,
   },
   backButton: {
     marginRight: 12,
@@ -136,6 +190,30 @@ const styles = StyleSheet.create({
     color: '#000000',
     fontWeight: 'bold',
   },
+  errorBanner: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    padding: 10,
+    borderRadius: 10,
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+  },
+  errorText: {
+    fontSize: 13,
+    color: '#DC2626',
+  },
+  centerBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 40,
+  },
+  emptyText: {
+    marginTop: 8,
+    fontSize: 14,
+    color: '#64748B',
+  },
   scrollContent: {
     paddingHorizontal: 16,
     paddingBottom: 20,
@@ -148,15 +226,35 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
+  cardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 4,
+  },
   cardTitle: {
+    flex: 1,
     fontSize: 16,
     fontWeight: '600',
     color: '#334155',
-    marginBottom: 4,
   },
   unreadTitle: {
     color: '#0284C7',
     fontWeight: 'bold',
+  },
+  importantBadge: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  importantBadgeText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#DC2626',
   },
   cardSubtitle: {
     fontSize: 13,
