@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { Card, ScreenLayout } from '../../components/ScreenLayout';
 
-// ---------- Config (edit these) ----------
 const TOTAL_CHICKS = 5; // keep in sync with the Home screen
 const INITIAL_WEIGHT_G = 40; // average day-old chick weight in grams
 const FCR_TARGET = 1.6; // cumulative target; lower is better
@@ -48,7 +47,6 @@ export default function FeedWaterScreen() {
   return (
     <ScreenLayout
       title="Feed & Water"
-      badgeCount={3}
       onBellPress={() => router.push('/notification' as any)}
     >
       {/* ---------- FCR ---------- */}
@@ -128,7 +126,6 @@ export default function FeedWaterScreen() {
             <Text style={styles.tileValue}>{waterToFeed}</Text>
           </View>
         </View>
-    
       </Card>
 
       {/* ---------- Daily log ---------- */}
@@ -196,7 +193,6 @@ const styles = StyleSheet.create({
   },
   tileLabel: { fontSize: 12, color: '#6B7280', marginTop: 6 },
   tileValue: { fontSize: 15, fontWeight: 'bold', color: '#1F2937', marginTop: 2 },
-  noteText: { fontSize: 12, color: '#6B7280', marginTop: 12, lineHeight: 17 },
 
   // Daily log
   logRow: {

@@ -11,15 +11,11 @@ import {
   ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAdafruitNotifications } from '../hooks/useAdafruitNotifications';
 
 const GREEN = '#15803D';
 const DARK_GREEN = '#16A34A';
 
-// Shared by every screen so the bell looks and works the same everywhere.
-// Later, replace this number with your real unread-notification count.
-const NOTIFICATION_COUNT = 3;
-
-/* ---------- SCREEN WRAPPER: green top + title + white rounded sheet ---------- */
 type ScreenLayoutProps = {
   title: string;
   subtitle?: string;
@@ -34,10 +30,13 @@ export function ScreenLayout({
   subtitle,
   children,
   onBellPress,
-  badgeCount = NOTIFICATION_COUNT,
+  badgeCount,
   scrollable = true,
 }: ScreenLayoutProps) {
   const router = useRouter();
+  const { unreadCount } = useAdafruitNotifications();
+  const effectiveBadgeCount = badgeCount ?? unreadCount;
+
   const isHome = title === 'Home';
   const handleBellPress = onBellPress ?? (() => router.push('/notification' as any));
 
@@ -54,16 +53,17 @@ export function ScreenLayout({
         <TouchableOpacity style={styles.headerSide} onPress={handleBellPress}>
           <View>
             <Ionicons name="notifications-outline" size={24} color="#FFFFFF" />
-            {badgeCount > 0 && (
+            {effectiveBadgeCount > 0 && (
               <View style={styles.badge}>
-                <Text style={styles.badgeText}>{badgeCount > 9 ? '9+' : badgeCount}</Text>
+                <Text style={styles.badgeText}>
+                  {effectiveBadgeCount > 9 ? '9+' : effectiveBadgeCount}
+                </Text>
               </View>
             )}
           </View>
         </TouchableOpacity>
       </View>
 
-      {/* White rounded sheet that holds the cards */}
       <View style={styles.sheet}>
         {scrollable ? (
           <ScrollView
@@ -81,12 +81,10 @@ export function ScreenLayout({
   );
 }
 
-/* ---------- CARD: white box with soft border ---------- */
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
-/* ---------- PILL TABS: row of selectable pills (filters / periods) ---------- */
 type PillTabsProps = {
   options: string[];
   value: string;
@@ -201,11 +199,9 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 14,
   },
-  // Used when scrollable={false}: content fills the screen, no scrolling
   fixedContent: {
     flex: 1,
   },
-  // Home screen only: cards start lower and have wider spacing
   homeContent: {
     paddingTop: 30,
     gap: 22,
