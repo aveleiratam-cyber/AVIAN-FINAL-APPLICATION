@@ -1,7 +1,7 @@
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 
 const AIO_USERNAME = process.env.EXPO_PUBLIC_AIO_USERNAME || '';
 const AIO_KEY = process.env.EXPO_PUBLIC_AIO_KEY || '';
@@ -10,7 +10,7 @@ export default function DeviceControlScreen() {
   const router = useRouter();
 
   // Device switch states
-  const [heatLamp, setHeatLamp] = useState(false); // Kept local since it's disconnected for safety
+  const [heatLamp, setHeatLamp] = useState(false);
   const [fan1, setFan1] = useState(false);
   const [fan2, setFan2] = useState(false);
   const [ammoniaSpray, setAmmoniaSpray] = useState(false);
@@ -19,23 +19,30 @@ export default function DeviceControlScreen() {
   const fetchDeviceStates = async () => {
     try {
       const headers = { 'X-AIO-Key': AIO_KEY };
-      const [fan1Res, fan2Res, pump1Res, pump2Res] = await Promise.all([
+      const [lampRes, fan1Res, fan2Res, pump1Res, pump2Res] = await Promise.all([
+        fetch(`https://io.adafruit.com/api/v2/${AIO_USERNAME}/feeds/lamp/data/last`, { headers }),
         fetch(`https://io.adafruit.com/api/v2/${AIO_USERNAME}/feeds/fan-1/data/last`, { headers }),
         fetch(`https://io.adafruit.com/api/v2/${AIO_USERNAME}/feeds/fan-2/data/last`, { headers }),
         fetch(`https://io.adafruit.com/api/v2/${AIO_USERNAME}/feeds/pump-1/data/last`, { headers }),
         fetch(`https://io.adafruit.com/api/v2/${AIO_USERNAME}/feeds/pump-2/data/last`, { headers }),
       ]);
 
+      if (lampRes.ok) {
+        const lampJson = await lampRes.json();
+        const val = String(lampJson.value).trim();
+        setHeatLamp(val === '1' || val.toUpperCase() === 'ON');
+      }
+
       if (fan1Res.ok) {
         const fan1Json = await fan1Res.json();
-        const val = String(fan1Json.value);
-        setFan1(val === '1' || val === 'ON');
+        const val = String(fan1Json.value).trim();
+        setFan1(val === '1' || val.toUpperCase() === 'ON');
       }
 
       if (fan2Res.ok) {
         const fan2Json = await fan2Res.json();
-        const val = String(fan2Json.value);
-        setFan2(val === '1' || val === 'ON');
+        const val = String(fan2Json.value).trim();
+        setFan2(val === '1' || val.toUpperCase() === 'ON');
       }
 
       let p1On = false;
@@ -43,14 +50,14 @@ export default function DeviceControlScreen() {
 
       if (pump1Res.ok) {
         const pump1Json = await pump1Res.json();
-        const val = String(pump1Json.value);
-        p1On = val === '1' || val === 'ON';
+        const val = String(pump1Json.value).trim();
+        p1On = val === '1' || val.toUpperCase() === 'ON';
       }
 
       if (pump2Res.ok) {
         const pump2Json = await pump2Res.json();
-        const val = String(pump2Json.value);
-        p2On = val === '1' || val === 'ON';
+        const val = String(pump2Json.value).trim();
+        p2On = val === '1' || val.toUpperCase() === 'ON';
       }
 
       setAmmoniaSpray(p1On || p2On);
@@ -84,6 +91,11 @@ export default function DeviceControlScreen() {
     } catch (err) {
       console.error(err);
     }
+  };
+
+  const handleHeatLampChange = async (value: boolean) => {
+    setHeatLamp(value);
+    await updateFeed('lamp', value);
   };
 
   const handleFan1Change = async (value: boolean) => {
@@ -133,14 +145,14 @@ export default function DeviceControlScreen() {
             </View>
             <View style={styles.textContainer}>
               <Text style={styles.deviceName}>Heat Lamp</Text>
-              <Text style={styles.deviceDesc}>Controls the heating lamp for temperature regulation (Safely Offline)</Text>
+              <Text style={styles.deviceDesc}>Controls the 220V–100W heating lamp for temperature regulation.</Text>
             </View>
           </View>
           <View style={styles.statusActionContainer}>
             <Switch
               trackColor={{ false: '#CBD5E1', true: '#BBF7D0' }}
               thumbColor={heatLamp ? '#16A34A' : '#F1F5F9'}
-              onValueChange={setHeatLamp}
+              onValueChange={handleHeatLampChange}
               value={heatLamp}
             />
           </View>
